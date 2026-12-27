@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BLUFF LINE — v33 (3D FPV)</title>
+<title>BLUFF LINE — v34 (3D FPV)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -778,6 +778,11 @@
   body[data-round="minority_vote"] #rpDynamic .choice-grid, body[data-round="mafia"] #rpDynamic :is(.choice-grid, .field-label) { display: none !important; }
   .avatar-label { white-space: pre; text-align: center; line-height: 1.15; background: none; border: 0; color: #f2f6f8; }
   .avatar-label.gun { color: #ff7b8f; }
+  #hazeFx, #grainFx { position: fixed; pointer-events: none; z-index: 1; }
+  #hazeFx { inset: 0; background: radial-gradient(ellipse at center, rgba(120,160,145,0.07) 0%, rgba(40,70,62,0.14) 50%, rgba(0,0,0,0.62) 100%); }
+  #grainFx { inset: -100px; opacity: 0.13; background-size: 160px 160px; animation: grain 0.6s steps(6) infinite; }
+  @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-60px,30px); } 40% { transform: translate(40px,-70px); } 60% { transform: translate(-30px,-40px); } 80% { transform: translate(70px,50px); } 100% { transform: translate(0,0); } }
+  @media (prefers-reduced-motion: reduce) { #grainFx { animation: none; } }
 </style>
 </head>
 <body>
@@ -806,7 +811,7 @@
     </div>
     <div id="lobbyStatus" class="lobby-status"></div>
   </div>
-  <div class="lobby-version">v33</div>
+  <div class="lobby-version">v34</div>
 </div>
 
 <!-- TOP-CENTER TIMER -->
@@ -1394,6 +1399,14 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = false;
   gameContainer.appendChild(renderer.domElement);
+  const hazeFx = document.createElement("div"); hazeFx.id = "hazeFx";
+  const grainFx = document.createElement("div"); grainFx.id = "grainFx";
+  const noise = document.createElement("canvas"); noise.width = noise.height = 160;
+  const nx2d = noise.getContext("2d"), noiseData = nx2d.createImageData(160, 160);
+  for (let i = 0; i < noiseData.data.length; i += 4) { const v = Math.random() * 255; noiseData.data.set([v, v, v, 255], i); }
+  nx2d.putImageData(noiseData, 0, 0);
+  grainFx.style.backgroundImage = `url(${noise.toDataURL()})`;
+  gameContainer.append(hazeFx, grainFx);
 
   const raycaster = new THREE.Raycaster();
 
@@ -1740,18 +1753,42 @@
     const group = new THREE.Group(), mats = [];
     const std = c => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.3, roughness: 0.85, transparent: true }); mats.push(m); return m; };
     const jacket = std(0x2c3f78), pants = std(0x26345f), dark = std(0x10162c), white = std(0xcfd6dc), glove = std(0x0b0d14);
-    const box = (w, h, d, m, x, y, z, parent = group) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); parent.add(b); return b; };
-    const limb = (x, y) => { const g = new THREE.Group(); g.position.set(x, y, 0); group.add(g); return g; };
-    const legs = [-0.17, 0.17].map(x => { const g = limb(x, 0.92); box(0.25, 0.8, 0.27, pants, 0, -0.4, 0, g); box(0.27, 0.14, 0.42, white, 0, -0.85, 0.06, g); box(0.28, 0.04, 0.2, glove, 0, -0.83, 0.08, g); return g; });
-    box(0.66, 0.74, 0.36, jacket, 0, 1.28, 0); box(0.6, 0.14, 0.34, dark, 0, 0.93, 0); box(0.09, 0.66, 0.02, dark, 0, 1.3, 0.19);
-    const arms = [-1, 1].map(side => { const g = limb(side * 0.43, 1.6); g.rotation.z = side * 0.14; box(0.19, 0.68, 0.22, jacket, 0, -0.32, 0, g); box(0.15, 0.17, 0.17, glove, 0, -0.73, 0, g); box(0.16, 0.05, 0.18, white, 0, -0.8, 0, g); return g; });
-    box(0.2, 0.1, 0.2, dark, 0, 1.69, 0); box(0.48, 0.5, 0.42, dark, 0, 1.97, 0); box(0.52, 0.12, 0.46, jacket, 0, 2.22, -0.02);
-    const decal = (size, w, x, y, z) => { const c = document.createElement("canvas"); c.width = c.height = size; const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const m = new THREE.MeshBasicMaterial({ map: t, transparent: true }); mats.push(m); const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, w), m); mesh.position.set(x, y, z); group.add(mesh); return [c, t]; };
-    const [faceC, faceT] = decal(16, 0.4, 0, 1.96, 0.215);
-    const [chestC, chestT] = decal(64, 0.22, 0.18, 1.38, 0.195);
+    const skinDark = std(0x080a12);
+    const add = (geo, m, x, y, z, parent = group) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+    const tube = (top, bot, h, m, x, y, z, parent) => add(new THREE.CylinderGeometry(top, bot, h, 16), m, x, y, z, parent);
+    const ball = (r, m, x, y, z, parent, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(r, 18, 14), m, x, y, z, parent); o.scale.set(sx, sy, sz); return o; };
+    const limb = (x, y, parent = group) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
+    const legs = [-0.14, 0.14].map(x => {
+      const g = limb(x, 0.95);
+      tube(0.135, 0.1, 0.46, pants, 0, -0.22, 0, g); ball(0.1, pants, 0, -0.45, 0, g);
+      tube(0.1, 0.07, 0.42, pants, 0, -0.65, 0, g); ball(0.075, dark, 0, -0.84, 0, g);
+      ball(0.11, white, 0, -0.88, 0.07, g, 1, 0.65, 1.8);
+      return g;
+    });
+    ball(0.24, pants, 0, 0.97, 0, group, 1, 0.7, 0.7);
+    tube(0.25, 0.23, 0.3, jacket, 0, 1.13, 0).scale.z = 0.65;
+    tube(0.33, 0.25, 0.36, jacket, 0, 1.45, 0).scale.z = 0.6;
+    ball(0.33, jacket, 0, 1.62, 0, group, 1, 0.38, 0.6);
+    tube(0.012, 0.012, 0.6, skinDark, 0, 1.3, 0.195);
+    const arms = [-1, 1].map(side => {
+      const g = limb(side * 0.36, 1.6); g.rotation.z = side * 0.13;
+      ball(0.11, jacket, 0, 0, 0, g); tube(0.095, 0.075, 0.38, jacket, 0, -0.19, 0, g);
+      const fore = limb(0, -0.38, g); fore.rotation.x = -0.18;
+      ball(0.075, jacket, 0, 0, 0, fore); tube(0.075, 0.055, 0.34, jacket, 0, -0.17, 0, fore);
+      tube(0.058, 0.058, 0.05, dark, 0, -0.34, 0, fore); ball(0.07, skinDark, 0, -0.42, 0, fore, 0.85, 1.3, 0.7);
+      return g;
+    });
+    tube(0.09, 0.11, 0.16, skinDark, 0, 1.74, 0);
+    ball(0.23, dark, 0, 1.98, -0.01, group, 1, 1.14, 1);
+    ball(0.21, skinDark, 0, 1.97, 0.05, group, 0.95, 1.08, 0.95);
+    add(new THREE.TorusGeometry(0.14, 0.035, 8, 24), jacket, 0, 1.73, 0).rotation.x = Math.PI / 2;
+    const decal = (size, geo, x, y, z) => { const c = document.createElement("canvas"); c.width = c.height = size; const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const m = new THREE.MeshBasicMaterial({ map: t, transparent: true }); mats.push(m); add(geo, m, x, y, z); return [c, t]; };
+    const [faceC, faceT] = decal(16, new THREE.CylinderGeometry(0.215, 0.215, 0.34, 16, 1, true, -0.8, 1.6), 0, 1.97, 0.055);
+    const [chestC, chestT] = decal(64, new THREE.PlaneGeometry(0.18, 0.18), 0.14, 1.45, 0.212);
     const gunGroup = new THREE.Group();
-    box(0.12, 0.14, 0.55, std(0xd0dae5), 0, 0, 0.18, gunGroup); box(0.1, 0.28, 0.13, std(0x6b3518), 0, -0.14, 0, gunGroup);
-    gunGroup.position.set(0.55, 0.95, 0.1); gunGroup.visible = false; group.add(gunGroup);
+    add(new THREE.CylinderGeometry(0.045, 0.045, 0.5, 12), std(0xd0dae5), 0, 0, 0.18, gunGroup).rotation.x = Math.PI / 2;
+    add(new THREE.BoxGeometry(0.09, 0.26, 0.12), std(0x6b3518), 0, -0.14, 0, gunGroup);
+    gunGroup.position.set(0.5, 0.95, 0.12); gunGroup.visible = false; group.add(gunGroup);
     group.userData.playerId = p.id;
     scene.add(group);
     const seed = [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0);
