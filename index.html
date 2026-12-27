@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BLUFF LINE — v34 (3D FPV)</title>
+<title>BLUFF LINE — v35 (3D FPV)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -778,11 +778,8 @@
   body[data-round="minority_vote"] #rpDynamic .choice-grid, body[data-round="mafia"] #rpDynamic :is(.choice-grid, .field-label) { display: none !important; }
   .avatar-label { white-space: pre; text-align: center; line-height: 1.15; background: none; border: 0; color: #f2f6f8; }
   .avatar-label.gun { color: #ff7b8f; }
-  #hazeFx, #grainFx { position: fixed; pointer-events: none; z-index: 1; }
+  #hazeFx { position: fixed; pointer-events: none; z-index: 1; }
   #hazeFx { inset: 0; background: radial-gradient(ellipse at center, rgba(120,160,145,0.07) 0%, rgba(40,70,62,0.14) 50%, rgba(0,0,0,0.62) 100%); }
-  #grainFx { inset: -100px; opacity: 0.13; background-size: 160px 160px; animation: grain 0.6s steps(6) infinite; }
-  @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-60px,30px); } 40% { transform: translate(40px,-70px); } 60% { transform: translate(-30px,-40px); } 80% { transform: translate(70px,50px); } 100% { transform: translate(0,0); } }
-  @media (prefers-reduced-motion: reduce) { #grainFx { animation: none; } }
 </style>
 </head>
 <body>
@@ -811,7 +808,7 @@
     </div>
     <div id="lobbyStatus" class="lobby-status"></div>
   </div>
-  <div class="lobby-version">v34</div>
+  <div class="lobby-version">v35</div>
 </div>
 
 <!-- TOP-CENTER TIMER -->
@@ -1400,13 +1397,7 @@
   renderer.shadowMap.enabled = false;
   gameContainer.appendChild(renderer.domElement);
   const hazeFx = document.createElement("div"); hazeFx.id = "hazeFx";
-  const grainFx = document.createElement("div"); grainFx.id = "grainFx";
-  const noise = document.createElement("canvas"); noise.width = noise.height = 160;
-  const nx2d = noise.getContext("2d"), noiseData = nx2d.createImageData(160, 160);
-  for (let i = 0; i < noiseData.data.length; i += 4) { const v = Math.random() * 255; noiseData.data.set([v, v, v, 255], i); }
-  nx2d.putImageData(noiseData, 0, 0);
-  grainFx.style.backgroundImage = `url(${noise.toDataURL()})`;
-  gameContainer.append(hazeFx, grainFx);
+  gameContainer.append(hazeFx);
 
   const raycaster = new THREE.Raycaster();
 
@@ -1757,12 +1748,18 @@
     const add = (geo, m, x, y, z, parent = group) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
     const tube = (top, bot, h, m, x, y, z, parent) => add(new THREE.CylinderGeometry(top, bot, h, 16), m, x, y, z, parent);
     const ball = (r, m, x, y, z, parent, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(r, 18, 14), m, x, y, z, parent); o.scale.set(sx, sy, sz); return o; };
+    const block = (w, h, d, m, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
     const limb = (x, y, parent = group) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
     const legs = [-0.14, 0.14].map(x => {
       const g = limb(x, 0.95);
       tube(0.135, 0.1, 0.46, pants, 0, -0.22, 0, g); ball(0.1, pants, 0, -0.45, 0, g);
       tube(0.1, 0.07, 0.42, pants, 0, -0.65, 0, g); ball(0.075, dark, 0, -0.84, 0, g);
       ball(0.11, white, 0, -0.88, 0.07, g, 1, 0.65, 1.8);
+      const out = Math.sign(x);
+      for (const dz of [-0.03, 0.03]) { block(0.012, 0.42, 0.014, white, out * 0.118, -0.22, dz, g); block(0.012, 0.38, 0.014, white, out * 0.086, -0.64, dz, g); }
+      tube(0.082, 0.082, 0.06, dark, 0, -0.82, 0, g);
+      block(0.2, 0.035, 0.38, skinDark, 0, -0.945, 0.07, g);
+      for (let i = 0; i < 3; i++) block(0.11, 0.012, 0.018, dark, 0, -0.81 - i * 0.008, 0.09 + i * 0.045, g);
       return g;
     });
     ball(0.24, pants, 0, 0.97, 0, group, 1, 0.7, 0.7);
@@ -1776,12 +1773,28 @@
       const fore = limb(0, -0.38, g); fore.rotation.x = -0.18;
       ball(0.075, jacket, 0, 0, 0, fore); tube(0.075, 0.055, 0.34, jacket, 0, -0.17, 0, fore);
       tube(0.058, 0.058, 0.05, dark, 0, -0.34, 0, fore); ball(0.07, skinDark, 0, -0.42, 0, fore, 0.85, 1.3, 0.7);
+      block(0.014, 0.34, 0.03, white, side * 0.088, -0.19, 0, g);
+      block(0.014, 0.3, 0.03, white, side * 0.068, -0.17, 0, fore);
+      tube(0.066, 0.066, 0.025, white, 0, -0.31, 0, fore);
+      for (let i = -1.5; i <= 1.5; i++) tube(0.014, 0.012, 0.09, skinDark, i * 0.028, -0.52, 0.005, fore);
+      tube(0.018, 0.015, 0.08, skinDark, -side * 0.065, -0.44, 0.02, fore).rotation.z = -side * 0.5;
       return g;
     });
     tube(0.09, 0.11, 0.16, skinDark, 0, 1.74, 0);
     ball(0.23, dark, 0, 1.98, -0.01, group, 1, 1.14, 1);
     ball(0.21, skinDark, 0, 1.97, 0.05, group, 0.95, 1.08, 0.95);
     add(new THREE.TorusGeometry(0.14, 0.035, 8, 24), jacket, 0, 1.73, 0).rotation.x = Math.PI / 2;
+    tube(0.245, 0.245, 0.07, dark, 0, 1.0, 0).scale.z = 0.68;
+    block(0.08, 0.055, 0.02, std(0x9aa4b0), 0, 1.0, 0.17);
+    block(0.03, 0.05, 0.015, white, 0, 1.56, 0.21);
+    for (const side of [-1, 1]) {
+      block(0.13, 0.015, 0.02, dark, side * 0.13, 1.17, 0.162).rotation.z = side * 0.5;
+      block(0.13, 0.08, 0.02, jacket, side * 0.09, 1.66, 0.17).rotation.z = side * 0.45;
+      block(0.2, 0.012, 0.015, skinDark, side * 0.14, 1.36, 0.18);
+      tube(0.075, 0.075, 0.05, jacket, side * 0.23, 1.98, 0).rotation.z = Math.PI / 2;
+      tube(0.035, 0.035, 0.06, std(0x55647f), side * 0.235, 1.98, 0).rotation.z = Math.PI / 2;
+    }
+    add(new THREE.TorusGeometry(0.232, 0.012, 6, 24, Math.PI), jacket, 0, 1.98, 0);
     const decal = (size, geo, x, y, z) => { const c = document.createElement("canvas"); c.width = c.height = size; const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const m = new THREE.MeshBasicMaterial({ map: t, transparent: true }); mats.push(m); add(geo, m, x, y, z); return [c, t]; };
     const [faceC, faceT] = decal(16, new THREE.CylinderGeometry(0.215, 0.215, 0.34, 16, 1, true, -0.8, 1.6), 0, 1.97, 0.055);
     const [chestC, chestT] = decal(64, new THREE.PlaneGeometry(0.18, 0.18), 0.14, 1.45, 0.212);
