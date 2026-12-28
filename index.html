@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BLUFF LINE — v35 (3D FPV)</title>
+<title>BLUFF LINE — v45 (3D FPV)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -768,18 +768,40 @@
   body.playing.tv #tvModal { display: block !important; }
 
   #ssBanner { position: fixed; top: 74px; width: 100%; text-align: center; white-space: pre; color: #ffd84a; font: 18px Silkscreen, monospace; text-shadow: 0 2px 4px #000; pointer-events: none; }
-  body[data-round="split_steal"] #rpDynamic .choice-grid, body[data-round="button_press"] #rpDynamic button,
-  body[data-round="poison_bottles"] #rpDynamic .choice-grid, body[data-round="russian_roulette"] #rpDynamic button,
-  body[data-round="russian_roulette"] #rpDynamic .choice-grid, body[data-round="russian_roulette"] #rpDynamic .field-label { display: none !important; }
-
   body.drawing #roundPanel { position: fixed; left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(760px, 92vw); max-height: 92vh; z-index: 60; background: rgba(0,0,0,0.92); }
   body.drawing #easelCanvas { width: 100% !important; height: auto !important; aspect-ratio: 2 / 1; touch-action: none; }
-  body[data-round="easel"]:not(.drawing) #rpDynamic :is(canvas, button, div:not(.secret-badge):not(.rp-desc)),
-  body[data-round="minority_vote"] #rpDynamic .choice-grid, body[data-round="mafia"] #rpDynamic :is(.choice-grid, .field-label) { display: none !important; }
   .avatar-label { white-space: pre; text-align: center; line-height: 1.15; background: none; border: 0; color: #f2f6f8; }
   .avatar-label.gun { color: #ff7b8f; }
   #hazeFx { position: fixed; pointer-events: none; z-index: 1; }
-  #hazeFx { inset: 0; background: radial-gradient(ellipse at center, rgba(120,160,145,0.07) 0%, rgba(40,70,62,0.14) 50%, rgba(0,0,0,0.62) 100%); }
+  #hazeFx { inset: 0; background: radial-gradient(ellipse at center, rgba(120,160,145,0.03) 0%, rgba(40,70,62,0.08) 55%, rgba(0,0,0,0.66) 100%); }
+
+  #roundPanel { left: auto; right: 16px; bottom: 16px; width: 320px; max-height: calc(100vh - 110px); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; background: rgba(6,10,10,0.82); box-shadow: 0 12px 30px rgba(0,0,0,0.6); }
+  #roundPanel .rp-title { font-family: Silkscreen, monospace; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; margin-bottom: 8px; }
+  #roundPanel button { border-radius: 3px; transition: transform 0.1s, filter 0.1s; }
+  #roundPanel button:hover:not(:disabled) { filter: brightness(1.25); transform: translateY(-1px); }
+  .sub-line { background: rgba(0,0,0,0.55); border-radius: 3px; width: fit-content; }
+  #usePrompt:not(:empty) { animation: promptIn 0.15s ease-out; }
+  @keyframes promptIn { from { opacity: 0; transform: translateY(4px); } }
+  @media (max-width: 1000px) { #roundPanel { width: 270px; } }
+  /* choices live in the room, not the panel */
+  body[data-round="split_steal"] #rpDynamic .choice-grid, body[data-round="button_press"] #rpDynamic button,
+  body[data-round="poison_bottles"] #rpDynamic .choice-grid, body[data-round="russian_roulette"] #rpDynamic button,
+  body[data-round="russian_roulette"] #rpDynamic .choice-grid, body[data-round="russian_roulette"] #rpDynamic .field-label,
+  body[data-round="minority_vote"] #rpDynamic .choice-grid, body[data-round="mafia"] #rpDynamic :is(.choice-grid, .field-label),
+  body[data-round="easel"]:not(.drawing) #rpDynamic :is(canvas, button, div:not(.secret-badge):not(.rp-desc)) { display: none !important; }
+  body:is([data-round="split_steal"], [data-round="button_press"], [data-round="poison_bottles"], [data-round="minority_vote"], [data-round="easel"]) #rpDynamic::after { content: "Look at the object in your room, then press E or click."; display: block; color: #ffd84a; font-size: 12px; margin-top: 6px; }
+  body[data-round="russian_roulette"] #rpDynamic::after { content: "Holding the gun? Click or F to fire. After a blank, click a player to pass."; display: block; color: #ffd84a; font-size: 12px; margin-top: 6px; }
+  body:is([data-round="room_call"], [data-round="word_match"], [data-round="blind_neighbors"], [data-round="password"], [data-round="number_sum"], [data-round="imposter"]):not(.typing) #rpDynamic :is(button, input, select, .choice-grid) { display: none !important; }
+  body[data-round="room_call"] #rpDynamic > div { display: none !important; }
+  body.typing #roundPanel { position: fixed; left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(460px, 92vw); z-index: 720; }
+  body.typing #rpDynamic .choice-grid { display: none; }
+  /* the game canvas sits at z-index 1, so overlays need to be above it */
+  #dialBubble, #usePrompt, #ssBanner, body.playing::after { z-index: 650; }
+  #dialBubble::before { content: ""; position: absolute; left: -22px; top: 24px; border: 12px solid transparent; border-right: 22px solid #e4e4e4; }
+  .film-overlay { z-index: 150; }  /* darkens the game, not the HUD */
+  body.drawing #roundPanel { z-index: 720; }
+  #controlsCard { position: fixed; left: 16px; bottom: 16px; padding: 12px 16px; background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #555; border-radius: 6px; font: 12px/1.7 Silkscreen, monospace; }
+  #gameContainer canvas { image-rendering: pixelated; }
 </style>
 </head>
 <body>
@@ -808,7 +830,7 @@
     </div>
     <div id="lobbyStatus" class="lobby-status"></div>
   </div>
-  <div class="lobby-version">v35</div>
+  <div class="lobby-version">v45</div>
 </div>
 
 <!-- TOP-CENTER TIMER -->
@@ -945,7 +967,7 @@
 <div id="subtitleChat">
   <div id="subLines" class="sub-lines"></div>
   <div class="sub-input-row">
-    <input id="inpCallChat" class="input-box" type="text" maxlength="120" placeholder="Type quick call line..." style="padding:7px 12px; font-size:13px;" />
+    <input id="inpCallChat" class="input-box" type="text" maxlength="120" placeholder="Type, Enter to send (Esc to stop typing)" style="padding:7px 12px; font-size:13px;" />
     <button id="btnSendChat" class="btn btn-cyan" style="padding:7px 14px; font-size:11px;">Send</button>
   </div>
 </div>
@@ -1052,12 +1074,23 @@
       osc.stop(ctx.currentTime + delay + dur + 0.02);
     } catch {}
   }
+  function playClick(delay = 0, vol = 0.5) {
+    try {
+      const ctx = ensureAudio(), n = Math.floor(ctx.sampleRate * 0.025);
+      const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(ctx.destination); src.start(ctx.currentTime + delay);
+    } catch {}
+  }
   const SFX = {
+    pickup: () => { playClick(0, 0.4); playClick(0.09, 0.25); playTone(440, 0.12, "sine", 0.04, 0.1); },
+    buzz: () => { [0, 0.45].forEach(t => { playTone(95, 0.3, "square", 0.08, t); playTone(101, 0.3, "square", 0.06, t); }); },
     lock: () => { playTone(660, 0.06, "triangle", 0.07); playTone(880, 0.08, "triangle", 0.06, 0.06); },
     syncWin: () => { playTone(523, 0.08, "triangle", 0.09); playTone(659, 0.08, "triangle", 0.09, 0.07); playTone(784, 0.14, "triangle", 0.09, 0.14); },
     tick: (even) => playTone(even ? 920 : 680, 0.04, "square", 0.03),
     busy: () => { for (let i = 0; i < 3; i++) playTone(480, 0.22, "sawtooth", 0.05, i * 0.42); },
-    hangup: () => { playTone(180, 0.04, "square", 0.09); playTone(320, 0.26, "sine", 0.07, 0.07); },
+    hangup: () => { playClick(0, 0.7); playTone(140, 0.07, "square", 0.1); playClick(0.08, 0.35); playTone(320, 0.22, "sine", 0.05, 0.12); },
     ring: () => { playTone(520, 0.16, "triangle", 0.07); playTone(660, 0.16, "triangle", 0.07, 0.18); },
     dryClick: () => { playTone(1200, 0.03, "square", 0.09); playTone(420, 0.04, "triangle", 0.06, 0.03); },
     boom: () => { playTone(110, 0.45, "sawtooth", 0.16); playTone(65, 0.55, "square", 0.12, 0.05); }
@@ -1076,7 +1109,7 @@
     { id: "room_call", name: "Room Call", duration: 180, openDoors: false, hallwayStart: false, tense: false, masked: true, allowCallChat: true, disableVoice: true,
       slides: [
         { t: "ROOM CALL (3:00)", x: "Door names are masked. Only room numbers show." },
-        { t: "HOW TO PLAY", x: "Call friends on the Burner Phone and match voices to rooms." },
+        { t: "HOW TO PLAY", x: "Call players and talk. Voices are disguised. Work out who is in each room." },
         { t: "SCORING", x: "+1 pt for each correct guess. No penalty." }
       ]},
     { id: "odd_even", name: "Odd / Even", duration: 120, openDoors: false, hallwayStart: false, tense: false, masked: false, doorToggleE: true,
@@ -1386,14 +1419,14 @@
      ========================================================= */
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x071113);
-  scene.fog = new THREE.FogExp2(0x06100e, 0.058);
+  scene.fog = new THREE.FogExp2(0x06100e, 0.045);
 
   const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 180);
   camera.rotation.order = "YXZ";
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(0.65);
   renderer.shadowMap.enabled = false;
   gameContainer.appendChild(renderer.domElement);
   const hazeFx = document.createElement("div"); hazeFx.id = "hazeFx";
@@ -1643,6 +1676,28 @@
     const sinkLight = { intensity: 0.95 };
 
     // Phone station: cabinets, rotary phone, TV, poster
+    const out = rect.topRow ? 1 : -1, wallZ = backZ + out * 0.55;
+    const lit = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, flatShading: true });
+    const cabinetM = lit(0x4a3b38), enamel = lit(0x7b8a86), black = lit(0x14100f);
+    const prop = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); scene.add(o); return o; };
+    const bx = (w, h, d, m, x, y, z) => prop(new THREE.BoxGeometry(w, h, d), m, x, y, z);
+    bx(1.7, 0.95, 0.9, cabinetM, sinkX, 0.475, wallZ);
+    bx(0.8, 0.04, 0.5, black, sinkX, 0.97, wallZ);
+    bx(0.08, 0.35, 0.08, enamel, sinkX, 1.14, wallZ - out * 0.3); bx(0.08, 0.08, 0.34, enamel, sinkX, 1.3, wallZ - out * 0.15);
+    bx(1.7, 0.8, 0.6, cabinetM, sinkX, 1.9, wallZ - out * 0.15);
+    [-0.08, 0.08].forEach(k => { bx(0.05, 0.2, 0.04, enamel, sinkX + k, 1.75, wallZ + out * 0.17); bx(0.05, 0.2, 0.04, enamel, sinkX + k, 0.6, wallZ + out * 0.47); });
+    const fx = sinkX - 1.65;
+    bx(1.15, 2.05, 0.9, enamel, fx, 1.025, wallZ); bx(1.17, 0.03, 0.02, black, fx, 1.35, wallZ + out * 0.46);
+    bx(0.07, 0.4, 0.07, black, fx + 0.42, 1.65, wallZ + out * 0.48); bx(0.07, 0.55, 0.07, black, fx + 0.42, 0.95, wallZ + out * 0.48);
+    // sagging cables, a pipe and a watching camera
+    [[0, 0.5], [0.7, 0.9]].forEach(([dz, sag]) => {
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(cx - rw / 2 + 0.2, WALL_H - 0.1, cz + dz), new THREE.Vector3(cx - 2, WALL_H - sag * 1.6, cz + dz), new THREE.Vector3(cx, WALL_H - 0.05, wallZ));
+      prop(new THREE.TubeGeometry(curve, 16, 0.025, 5), black, 0, 0, 0);
+    });
+    prop(new THREE.CylinderGeometry(0.07, 0.07, WALL_H, 8), lit(0x5b4a40), cx + rw / 2 - 0.3, WALL_H / 2, backZ + out * 0.3);
+    bx(0.22, 0.22, 0.36, black, cx - rw / 2 + 0.45, WALL_H - 0.45, backZ + out * 0.45).rotation.y = out * 0.7;
+    prop(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2030 }), cx - rw / 2 + 0.58, WALL_H - 0.45, backZ + out * 0.62);
+
     const deskX = cx - rw / 2 + 0.75;
     const wood = new THREE.MeshStandardMaterial({ color: 0x5a4048, roughness: 0.9 });
     [-1.54, 0, 1.54].forEach(dz => {
@@ -1741,71 +1796,64 @@
     av.chestT.needsUpdate = true;
   }
   function createAvatarMesh(p) {
-    const group = new THREE.Group(), mats = [];
-    const std = c => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.3, roughness: 0.85, transparent: true }); mats.push(m); return m; };
-    const jacket = std(0x2c3f78), pants = std(0x26345f), dark = std(0x10162c), white = std(0xcfd6dc), glove = std(0x0b0d14);
-    const skinDark = std(0x080a12);
-    const add = (geo, m, x, y, z, parent = group) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
-    const tube = (top, bot, h, m, x, y, z, parent) => add(new THREE.CylinderGeometry(top, bot, h, 16), m, x, y, z, parent);
-    const ball = (r, m, x, y, z, parent, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(r, 18, 14), m, x, y, z, parent); o.scale.set(sx, sy, sz); return o; };
-    const block = (w, h, d, m, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
-    const limb = (x, y, parent = group) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
-    const legs = [-0.14, 0.14].map(x => {
-      const g = limb(x, 0.95);
-      tube(0.135, 0.1, 0.46, pants, 0, -0.22, 0, g); ball(0.1, pants, 0, -0.45, 0, g);
-      tube(0.1, 0.07, 0.42, pants, 0, -0.65, 0, g); ball(0.075, dark, 0, -0.84, 0, g);
-      ball(0.11, white, 0, -0.88, 0.07, g, 1, 0.65, 1.8);
-      const out = Math.sign(x);
-      for (const dz of [-0.03, 0.03]) { block(0.012, 0.42, 0.014, white, out * 0.118, -0.22, dz, g); block(0.012, 0.38, 0.014, white, out * 0.086, -0.64, dz, g); }
-      tube(0.082, 0.082, 0.06, dark, 0, -0.82, 0, g);
-      block(0.2, 0.035, 0.38, skinDark, 0, -0.945, 0.07, g);
-      for (let i = 0; i < 3; i++) block(0.11, 0.012, 0.018, dark, 0, -0.81 - i * 0.008, 0.09 + i * 0.045, g);
-      return g;
+    const group = new THREE.Group(), body = new THREE.Group(), mats = [];
+    const std = (c, glow = 0.22) => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: glow, roughness: 0.82, flatShading: true }); mats.push(m); return m; };
+    const jacket = std(0x32477f), pants = std(0x252f55), dark = std(0x0d1120), skin = std(0x0a0c15, 0.1), sole = std(0xc9ced4), trim = std(0xd9a23a);
+    const add = (geo, m, x, y, z, parent = body) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+    const tube = (top, bot, h, m, x, y, z, parent) => add(new THREE.CylinderGeometry(top, bot, h, 10), m, x, y, z, parent);
+    const ball = (rad, m, x, y, z, parent, sx = 1, sy = 1, sz = 1) => { const o = add(new THREE.SphereGeometry(rad, 10, 8), m, x, y, z, parent); o.scale.set(sx, sy, sz); return o; };
+    const joint = (x, y, parent) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
+    const knees = [], elbows = [];
+
+    const legs = [-0.13, 0.13].map(x => {
+      const hip = joint(x, 0.98, body);
+      tube(0.125, 0.092, 0.47, pants, 0, -0.23, 0, hip);
+      const knee = joint(0, -0.46, hip); knees.push(knee);
+      ball(0.093, pants, 0, 0, 0, knee);
+      tube(0.095, 0.068, 0.42, pants, 0, -0.21, 0, knee);
+      ball(0.1, dark, 0, -0.43, 0.06, knee, 1, 0.7, 1.75);
+      add(new THREE.BoxGeometry(0.19, 0.045, 0.34), sole, 0, -0.495, 0.065, knee);
+      return hip;
     });
-    ball(0.24, pants, 0, 0.97, 0, group, 1, 0.7, 0.7);
-    tube(0.25, 0.23, 0.3, jacket, 0, 1.13, 0).scale.z = 0.65;
-    tube(0.33, 0.25, 0.36, jacket, 0, 1.45, 0).scale.z = 0.6;
-    ball(0.33, jacket, 0, 1.62, 0, group, 1, 0.38, 0.6);
-    tube(0.012, 0.012, 0.6, skinDark, 0, 1.3, 0.195);
+    // one smooth, tapered torso: hips, waist, chest, shoulders, collar
+    const outline = [[0, 0.93], [0.21, 0.95], [0.19, 1.1], [0.23, 1.32], [0.31, 1.52], [0.27, 1.64], [0.11, 1.71], [0, 1.72]];
+    add(new THREE.LatheGeometry(outline.map(a => new THREE.Vector2(a[0], a[1])), 14), jacket, 0, 0, 0).scale.z = 0.66;
+    tube(0.215, 0.215, 0.06, dark, 0, 1.02, 0).scale.z = 0.7;
+    add(new THREE.BoxGeometry(0.035, 0.6, 0.02), trim, 0, 1.33, 0.19).rotation.x = 0.1;
+    add(new THREE.TorusGeometry(0.11, 0.035, 6, 14), dark, 0, 1.71, 0).rotation.x = Math.PI / 2;
+
     const arms = [-1, 1].map(side => {
-      const g = limb(side * 0.36, 1.6); g.rotation.z = side * 0.13;
-      ball(0.11, jacket, 0, 0, 0, g); tube(0.095, 0.075, 0.38, jacket, 0, -0.19, 0, g);
-      const fore = limb(0, -0.38, g); fore.rotation.x = -0.18;
-      ball(0.075, jacket, 0, 0, 0, fore); tube(0.075, 0.055, 0.34, jacket, 0, -0.17, 0, fore);
-      tube(0.058, 0.058, 0.05, dark, 0, -0.34, 0, fore); ball(0.07, skinDark, 0, -0.42, 0, fore, 0.85, 1.3, 0.7);
-      block(0.014, 0.34, 0.03, white, side * 0.088, -0.19, 0, g);
-      block(0.014, 0.3, 0.03, white, side * 0.068, -0.17, 0, fore);
-      tube(0.066, 0.066, 0.025, white, 0, -0.31, 0, fore);
-      for (let i = -1.5; i <= 1.5; i++) tube(0.014, 0.012, 0.09, skinDark, i * 0.028, -0.52, 0.005, fore);
-      tube(0.018, 0.015, 0.08, skinDark, -side * 0.065, -0.44, 0.02, fore).rotation.z = -side * 0.5;
-      return g;
+      const shoulder = joint(side * 0.33, 1.56, body);
+      ball(0.11, jacket, 0, 0, 0, shoulder);
+      tube(0.09, 0.07, 0.36, jacket, side * 0.01, -0.18, 0, shoulder);
+      const elbow = joint(side * 0.02, -0.36, shoulder); elbows.push(elbow);
+      ball(0.072, jacket, 0, 0, 0, elbow);
+      tube(0.072, 0.055, 0.31, jacket, 0, -0.155, 0, elbow);
+      tube(0.064, 0.064, 0.045, trim, 0, -0.31, 0, elbow);
+      ball(0.068, skin, 0, -0.39, 0, elbow, 0.8, 1.35, 0.95);
+      return shoulder;
     });
-    tube(0.09, 0.11, 0.16, skinDark, 0, 1.74, 0);
-    ball(0.23, dark, 0, 1.98, -0.01, group, 1, 1.14, 1);
-    ball(0.21, skinDark, 0, 1.97, 0.05, group, 0.95, 1.08, 0.95);
-    add(new THREE.TorusGeometry(0.14, 0.035, 8, 24), jacket, 0, 1.73, 0).rotation.x = Math.PI / 2;
-    tube(0.245, 0.245, 0.07, dark, 0, 1.0, 0).scale.z = 0.68;
-    block(0.08, 0.055, 0.02, std(0x9aa4b0), 0, 1.0, 0.17);
-    block(0.03, 0.05, 0.015, white, 0, 1.56, 0.21);
-    for (const side of [-1, 1]) {
-      block(0.13, 0.015, 0.02, dark, side * 0.13, 1.17, 0.162).rotation.z = side * 0.5;
-      block(0.13, 0.08, 0.02, jacket, side * 0.09, 1.66, 0.17).rotation.z = side * 0.45;
-      block(0.2, 0.012, 0.015, skinDark, side * 0.14, 1.36, 0.18);
-      tube(0.075, 0.075, 0.05, jacket, side * 0.23, 1.98, 0).rotation.z = Math.PI / 2;
-      tube(0.035, 0.035, 0.06, std(0x55647f), side * 0.235, 1.98, 0).rotation.z = Math.PI / 2;
-    }
-    add(new THREE.TorusGeometry(0.232, 0.012, 6, 24, Math.PI), jacket, 0, 1.98, 0);
+
+    // head with an operator's headset
+    tube(0.075, 0.095, 0.14, skin, 0, 1.76, 0);
+    ball(0.215, dark, 0, 1.98, 0, body, 1, 1.13, 1);
+    const band = add(new THREE.TorusGeometry(0.228, 0.018, 6, 20, Math.PI), trim, 0, 1.99, -0.02);
+    [-1, 1].forEach(side => { tube(0.07, 0.07, 0.06, trim, side * 0.222, 1.97, -0.02).rotation.z = Math.PI / 2; });
+    add(new THREE.BoxGeometry(0.018, 0.018, 0.2), trim, 0.22, 1.9, 0.08).rotation.x = 0.35;
+
     const decal = (size, geo, x, y, z) => { const c = document.createElement("canvas"); c.width = c.height = size; const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const m = new THREE.MeshBasicMaterial({ map: t, transparent: true }); mats.push(m); add(geo, m, x, y, z); return [c, t]; };
-    const [faceC, faceT] = decal(16, new THREE.CylinderGeometry(0.215, 0.215, 0.34, 16, 1, true, -0.8, 1.6), 0, 1.97, 0.055);
-    const [chestC, chestT] = decal(64, new THREE.PlaneGeometry(0.18, 0.18), 0.14, 1.45, 0.212);
+    const [faceC, faceT] = decal(16, new THREE.CylinderGeometry(0.222, 0.222, 0.32, 16, 1, true, -0.75, 1.5), 0, 1.97, 0.012);
+    const [chestC, chestT] = decal(64, new THREE.PlaneGeometry(0.17, 0.17), 0.13, 1.45, 0.215);
+
     const gunGroup = new THREE.Group();
-    add(new THREE.CylinderGeometry(0.045, 0.045, 0.5, 12), std(0xd0dae5), 0, 0, 0.18, gunGroup).rotation.x = Math.PI / 2;
-    add(new THREE.BoxGeometry(0.09, 0.26, 0.12), std(0x6b3518), 0, -0.14, 0, gunGroup);
-    gunGroup.position.set(0.5, 0.95, 0.12); gunGroup.visible = false; group.add(gunGroup);
-    group.userData.playerId = p.id;
+    tube(0.035, 0.035, 0.34, std(0xc3ccd6), 0, -0.55, 0.01, gunGroup);
+    add(new THREE.BoxGeometry(0.07, 0.09, 0.2), std(0x6b3518), 0, -0.42, -0.08, gunGroup);
+    gunGroup.visible = false; elbows[1].add(gunGroup);
+
+    group.add(body); group.userData.playerId = p.id;
     scene.add(group);
     const seed = [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0);
-    return { group, mats, legs, arms, gunGroup, faceC, faceT, chestC, chestT, seed, face: null, chest: null };
+    return { group, body, mats, legs, knees, arms, elbows, gunGroup, faceC, faceT, chestC, chestT, seed, face: null, chest: null, step: 0, yaw: null, fall: 0 };
   }
 
   // Labels DOM Pool
@@ -1843,15 +1891,65 @@
   /* =========================================================
      8. LIVE WEBRTC VOICE ENGINE
      ========================================================= */
+  // Room Call voice disguise: pitch shift + metallic wobble + phone filter, applied before audio leaves this device
+  let disguise = null, disguiseState = "off";
+  const PITCH_WORKLET = `registerProcessor("pitch", class extends AudioWorkletProcessor {
+    constructor() { super(); this.buf = new Float32Array(8192); this.w = 0; this.p = 0; this.ratio = 0.75; this.port.onmessage = e => { this.ratio = e.data; }; }
+    process(inputs, outputs) {
+      const inp = inputs[0][0], out = outputs[0][0], W = 1536, N = 8192;
+      const read = d => { const x = (this.w - d + N) % N, i = Math.floor(x), f = x - i; return this.buf[i] * (1 - f) + this.buf[(i + 1) % N] * f; };
+      for (let n = 0; n < out.length; n++) {
+        this.buf[this.w] = inp ? inp[n] : 0;
+        this.p = (this.p + (1 - this.ratio) / W + 1) % 1;
+        const g = 1 - Math.abs(2 * this.p - 1);
+        out[n] = read(this.p * W + 2) * g + read(((this.p + 0.5) % 1) * W + 2) * (1 - g);
+        this.w = (this.w + 1) % N;
+      }
+      return true;
+    }
+  });`;
+  async function buildDisguise() {
+    disguiseState = "building";
+    try {
+      const ctx = ensureAudio(); await ctx.resume();
+      const url = URL.createObjectURL(new Blob([PITCH_WORKLET], { type: "application/javascript" }));
+      await ctx.audioWorklet.addModule(url);
+      const pitch = new AudioWorkletNode(ctx, "pitch", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 320;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
+      const wobble = ctx.createGain(); wobble.gain.value = 0.8;
+      const lfo = ctx.createOscillator(), depth = ctx.createGain(); lfo.frequency.value = 48; depth.gain.value = 0.3;
+      lfo.connect(depth); depth.connect(wobble.gain); lfo.start();
+      const dest = ctx.createMediaStreamDestination();
+      ctx.createMediaStreamSource(localStream).connect(pitch); pitch.connect(hp); hp.connect(lp); lp.connect(wobble); wobble.connect(dest);
+      disguise = { pitch, stream: dest.stream }; disguiseState = "ready";
+      syncVoiceChannel();
+    } catch (err) {
+      disguiseState = "failed"; toast("Voice disguise failed: use the text chat", true);
+    }
+  }
+  // a new low or high voice for each player every Room Call round
+  function setDisguisePitch() {
+    let h = 0; for (const ch of `${myId}_${gameState.roundTs}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const step = ((h >>> 1) % 100) / 100;
+    disguise.pitch.port.postMessage(h % 2 ? 0.68 + step * 0.12 : 1.3 + step * 0.18);
+  }
+
   function desiredVoiceChannel() {
     if (!voiceJoined) return null;
     const def = currentRoundDef();
     const isRoomCall = gameState.phase === "playing" && def && def.disableVoice;
     if (localStream) {
-      const shouldEnableMic = !micMuted && !isRoomCall;
+      const shouldEnableMic = !micMuted;
       localStream.getAudioTracks().forEach(t => { t.enabled = shouldEnableMic; });
     }
-    if (isRoomCall) return null;
+    if (isRoomCall) {
+      // never send the raw voice: stay silent until the disguise is ready
+      if (localStream && disguiseState === "off") buildDisguise();
+      if (!activeCallPeer || disguiseState !== "ready") return null;
+      setDisguisePitch();
+      return `disg_${getPairKey(myId, activeCallPeer)}_${gameState.roundTs}`;
+    }
     if (activeCallPeer) return `call_${getPairKey(myId, activeCallPeer)}`;
     if (gameState.phase === "lobby" || gameState.phase === "finale") return "main";
     if (def && def.hallwayStart) return "main";
@@ -1944,7 +2042,8 @@
     audioEl.autoplay = true; audioEl.playsInline = true;
     document.getElementById("remoteAudios").appendChild(audioEl);
     peers[peerId] = { pc, audioEl };
-    if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    const out = String(voiceChannel).startsWith("disg_") ? disguise?.stream : localStream;
+    if (out) out.getTracks().forEach(t => pc.addTrack(t, out));
     pc.onicecandidate = e => { if (e.candidate) sendVoiceSignal(peerId, { candidate: e.candidate.toJSON() }); };
     pc.ontrack = e => {
       audioEl.srcObject = e.streams[0];
@@ -2243,15 +2342,19 @@
       updateTopHud(); updateScorePill();
     });
 
+    ref("calls").on("value", snap => {
+      callsMap = snap.val() || {};
+      if (phoneModal.style.display === "flex") renderContactGrid();
+    });
     ref(`calls/${myId}`).on("value", snap => {
       const call = snap.val();
-      if (!call) { incomingCallBanner.style.display = "none"; incomingCall = null; return; }
+      if (!call) { if (incomingCall) SFX.hangup(); incomingCallBanner.style.display = "none"; incomingCall = null; navigator.vibrate?.(0); return; }
       if (call.status === "ringing" && call.to === myId) {
         incomingCall = call;
         const caller = playersMap[call.from];
         document.getElementById("incCallerText").textContent = `INCOMING: ${caller ? getDisplayName(caller) : "UNKNOWN"}`;
         incomingCallBanner.style.display = "flex";
-        SFX.ring();
+        ringMe();
       } else if (call.status === "accepted" && call.from === myId) {
         startActiveCall(call.to);
       } else if (call.status === "declined" || call.status === "ended") {
@@ -3293,7 +3396,7 @@
     ref("gameState/assignments").update(up);
   }
 
-  let dialing = null, useAction = null, tvLast = 0;
+  let dialSeq = 0, dialPending = false, dialing = null, useAction = null, tvLast = 0, lastRing = 0;
   scene.add(camera);
   const held = new THREE.Group();
   const heldMat = new THREE.MeshBasicMaterial({ color: 0x8e1624, depthTest: false });
@@ -3307,9 +3410,14 @@
   });
   held.children.forEach(m => { m.renderOrder = 999; });
   held.position.set(-0.3, -0.05, -1.2); camera.add(held);
+  lobbyScreen.insertAdjacentHTML("beforeend", `<div id="controlsCard"><b>CONTROLS</b><br>WASD: move • Mouse: look<br>E or click: use object / phone<br>F or click: fire revolver<br>TAB: phone • 1-7: call<br>ENTER or T: call chat<br>M: menu • ESC: free mouse</div>`);
   const prompt = document.createElement("div"); prompt.id = "usePrompt"; document.body.appendChild(prompt);
   const bubble = document.createElement("div"); bubble.id = "dialBubble"; bubble.innerHTML = "CALLING...<br>WAITING..."; document.body.appendChild(bubble);
-  function cancelDial() { if (!dialing) return; ref(`calls/${dialing}`).remove(); dialing = null; SFX.hangup(); }
+  function cancelDial() {
+    if (!dialing) return;
+    ref(`calls/${dialing}`).transaction(cur => cur && cur.from === myId ? null : cur);
+    dialing = null; SFX.hangup();
+  }
 
   function looking(pos) {
     const to = pos.clone().sub(camera.position);
@@ -3321,6 +3429,8 @@
     const inHand = Boolean(activeCallPeer || dialing || phoneModal.style.display === "flex");
     held.visible = inHand;
     bubble.style.display = dialing ? "block" : "none";
+    if (dialing && now - lastRing > 2500) { if (lastRing) SFX.ring(); lastRing = now; }
+    if (!dialing) lastRing = 0;
     Object.entries(stations).forEach(([n, st]) => {
       const mine = Number(n) === home;
       st.handset.visible = !(mine && inHand);
@@ -3424,12 +3534,101 @@
     if (id === "easel") banner.textContent = document.querySelector("#rpDynamic .secret-badge")?.textContent || "";
   }
 
+  // Wall board: mirrors the round's hidden controls as cards you aim at
+  const BOARD_ROUNDS = ["room_call", "word_match", "blind_neighbors", "password", "number_sum", "imposter"];
+  const wc = document.createElement("canvas"); wc.width = 768; wc.height = 512;
+  const wtex = new THREE.CanvasTexture(wc);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.2), new THREE.MeshBasicMaterial({ map: wtex, depthTest: false }));
+  wall.renderOrder = 998; wall.visible = false; scene.add(wall);
+  const wallRay = new THREE.Raycaster();
+  const rpBox = document.getElementById("rpDynamic");
+  const stopTyping = () => { document.body.classList.remove("typing"); document.activeElement?.blur(); };
+  rpBox.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || !document.body.classList.contains("typing")) return;
+    e.preventDefault(); e.stopPropagation();
+    rpBox.querySelector("button.btn-cyan")?.click(); stopTyping();
+  });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("typing")) stopTyping(); }, true);
+
+  let autoSent = 0, typed = { ts: 0, text: "" };
+  rpBox.addEventListener("input", e => { if (e.target.tagName === "INPUT") typed = { ts: gameState.roundTs, text: e.target.value }; });
+  function boardTick(id, asg, rv, forward) {
+    const act = (gameState.actions || {})[myId] || {};
+    // keep half-typed words if the panel rebuilds
+    const field = rpBox.querySelector("input");
+    if (field && !field.value && typed.ts === gameState.roundTs) field.value = typed.text;
+    if (field && document.body.classList.contains("typing") && document.activeElement !== field) field.focus();
+    // submit unlocked picks just before the buzzer (Number Sum's button only works with a full set)
+    const draft = { number_sum: numberSumDraft, blind_neighbors: neighborDraft, room_call: roomCallDraft }[id];
+    const left = (gameState.roundEndsAt || 0) - srvNow();
+    if (draft && Object.values(draft).some(Boolean) && left > 0 && left < 1500 && autoSent !== gameState.roundTs) {
+      autoSent = gameState.roundTs; rpBox.querySelector("button.btn-cyan")?.click();
+    }
+    const sent = id === "number_sum" ? act.picks : act.guesses;
+    const lockedIn = Boolean(draft && sent) && JSON.stringify(Object.entries(draft).filter(e => e[1]).sort()) === JSON.stringify(Object.entries(sent).filter(e => e[1]).sort());
+    const items = BOARD_ROUNDS.includes(id) ? [...rpBox.querySelectorAll("select, input, button")] : [];
+    if (!items.length) { wall.visible = false; if (document.body.classList.contains("typing")) stopTyping(); return; }
+    if (id === "imposter") {
+      // hallway round: put the ballot in front of you once, when voting starts
+      if (!wall.visible || wall.position.distanceTo(camera.position) > 5) {
+        const flat = new THREE.Vector3(forward.x, 0, forward.z).normalize();
+        wall.position.copy(camera.position).addScaledVector(flat, 2.8); wall.position.y = 1.7;
+        wall.lookAt(camera.position.x, 1.7, camera.position.z);
+      }
+    } else if (rv) {
+      wall.position.set(rv.cx, 1.75, (rv.backZ + rv.baseFrontZ) / 2 + (rv.topRow ? 2.7 : -2.7));
+      wall.rotation.set(0, rv.topRow ? Math.PI : 0, 0);
+    }
+    wall.visible = true;
+    const tiles = items.map((el, i) => ({ el, x: 16 + (i % 2) * 376, y: 96 + Math.floor(i / 2) * 82, w: 360, h: 72 }));
+    wall.updateMatrixWorld();
+    wallRay.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hit = wallRay.intersectObject(wall)[0];
+    const over = hit && hit.distance < 6 ? tiles.find(t => {
+      const px = hit.uv.x * 768, py = (1 - hit.uv.y) * 512;
+      return px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h && !t.el.disabled;
+    }) : null;
+
+    const x = wc.getContext("2d");
+    x.fillStyle = "#171210"; x.fillRect(0, 0, 768, 512);
+    x.textAlign = "center"; x.fillStyle = "#ffd84a"; x.font = "bold 26px monospace";
+    const info = [...rpBox.querySelectorAll(".secret-badge, .field-label, .slot-chip")].map(n => n.textContent.trim()).join("  ");
+    x.fillText(info || { room_call: "WHO IS IN WHICH ROOM?", blind_neighbors: "WHO ARE YOUR NEIGHBORS?", word_match: "GUESS THE WORD" }[id] || "VOTE", 384, 54, 740);
+    tiles.forEach(t => {
+      const el = t.el;
+      const text = el.tagName === "SELECT" ? `${el.parentElement.querySelector("span")?.textContent}: ${el.value ? "R" + el.value : "?"}`
+        : el.tagName === "INPUT" ? (el.value || "TYPE HERE") : lockedIn && el.classList.contains("btn-cyan") ? "LOCKED IN ✓" : el.textContent;
+      x.fillStyle = lockedIn && el.classList.contains("btn-cyan") ? "#1f7a45" : el.disabled ? "#333" : el.classList.contains("selected") ? "#1f7a45" : t === over ? "#7a2630" : "#3a2b28";
+      x.fillRect(t.x, t.y, t.w, t.h);
+      x.fillStyle = "#fff"; x.font = "bold 24px monospace"; x.fillText(text, t.x + 180, t.y + 45, 340);
+    });
+    wtex.needsUpdate = true;
+    if (!over) return;
+    prompt.textContent = "E or click";
+    const el = over.el;
+    useAction = () => {
+      if (el.tagName === "SELECT") { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.onchange(); }
+      else if (el.tagName === "INPUT") { document.exitPointerLock?.(); document.body.classList.add("typing"); setTimeout(() => el.focus(), 60); }
+      else el.click();
+    };
+  }
+
   const gun = new THREE.Group();
   const steel = new THREE.MeshBasicMaterial({ color: 0x6d737a, depthTest: false });
   const gripMat = new THREE.MeshBasicMaterial({ color: 0x4a2c1c, depthTest: false });
-  [[0.08, 0.08, 0.5, 0, 0.06, -0.2, steel], [0.14, 0.15, 0.18, 0, 0.02, 0.1, steel], [0.09, 0.28, 0.11, 0, -0.16, 0.24, gripMat]].forEach(([w, h, d, x, y, z, m]) => {
-    const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); part.position.set(x, y, z); part.renderOrder = 999; gun.add(part);
-  });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xaab2ba, depthTest: false });
+  const shade = new THREE.MeshBasicMaterial({ color: 0x3c4147, depthTest: false });
+  const piece = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.renderOrder = 999 + gun.children.length; gun.add(o); return o; };
+  const boxG = (w, h, d) => new THREE.BoxGeometry(w, h, d), rod = (rad, len, n = 8) => new THREE.CylinderGeometry(rad, rad, len, n);
+  piece(boxG(0.09, 0.3, 0.13), gripMat, 0, -0.17, 0.25, -0.35);
+  piece(new THREE.TorusGeometry(0.065, 0.012, 6, 12), shade, 0, -0.08, 0.07).rotation.y = Math.PI / 2;
+  piece(boxG(0.012, 0.07, 0.02), shine, 0, -0.07, 0.07, 0.3);
+  piece(boxG(0.09, 0.13, 0.28), steel, 0, 0.02, 0.08);
+  piece(rod(0.035, 0.46), shade, 0, 0.0, -0.27, Math.PI / 2);
+  piece(rod(0.042, 0.5), steel, 0, 0.07, -0.3, Math.PI / 2);
+  piece(boxG(0.012, 0.035, 0.05), shine, 0, 0.125, -0.52);
+  piece(rod(0.095, 0.17, 6), shine, 0, 0.03, 0.03, Math.PI / 2);
+  piece(boxG(0.035, 0.09, 0.05), shade, 0, 0.12, 0.23, 0.5);
   gun.position.set(0.42, -0.3, -0.95); gun.rotation.y = 0.15; camera.add(gun);
   const banner = document.createElement("div"); banner.id = "ssBanner"; document.body.appendChild(banner);
 
@@ -3472,9 +3671,10 @@
     }
 
     easelTick(id, asg, rv, forward);
+    boardTick(id, asg, rv, forward);
 
     gun.visible = id === "russian_roulette" && asg.holderId === myId;
-    if (gun.visible) prompt.textContent = asg.mustClick !== false ? "F: fire" : "F: fire again, or click a player to pass";
+    if (gun.visible) prompt.textContent = asg.mustClick !== false ? "Click or F: fire" : "F: fire again, or click a player to pass";
 
     const partner = id === "split_steal" && asg.pairs && playersMap[asg.pairs[myId]];
     const act = (gameState.actions || {})[myId];
@@ -3525,23 +3725,42 @@
     }
     others.forEach((p, i) => {
       const card = document.createElement("div"); card.className = "contact-card";
-      const busy = Boolean(p.inCallWith && p.inCallWith !== myId);
+      const busy = isBusy(p);
       card.innerHTML = `<div class="contact-name">${i + 1}. ${getDisplayName(p)}</div><div class="contact-status ${busy ? "busy" : "avail"}">${busy ? "BUSY" : "FREE"}</div>`;
       card.onclick = () => dialPlayer(p);
       grid.appendChild(card);
     });
   }
 
+  let callsMap = {};
+  function isBusy(p) {
+    if (p.inCallWith && p.inCallWith !== myId) return true;
+    const toThem = callsMap[p.id];
+    if (toThem && toThem.status === "ringing" && toThem.from !== myId) return true;
+    return Object.values(callsMap).some(c => c.status === "ringing" && c.from === p.id && c.to !== myId);
+  }
+  function showBusy() { SFX.busy(); toast("Line busy. Try again later.", true); }
+  function ringMe() {
+    if (!incomingCall || activeCallPeer) return;
+    SFX.ring(); SFX.buzz(); navigator.vibrate?.([300, 150, 300]);
+    incomingCallBanner.animate?.([0, -6, 6, -6, 6, 0].map(x => ({ marginLeft: x + "px" })), { duration: 450, iterations: 2 });
+  }
+  setInterval(ringMe, 2000);
+
   function dialPlayer(p) {
-    if (p.inCallWith && p.inCallWith !== myId) {
-      SFX.busy(); document.getElementById("phoneLeftStatus").textContent = "BUSY — ALREADY ON A CALL";
-      toast("Busy — already on a call", true); return;
-    }
+    if (dialPending || dialing === p.id) return;
+    if (isBusy(p)) return showBusy();
     if (activeCallPeer) endActiveCall(true);
-    cancelDial();
-    ref(`calls/${p.id}`).set({ from: myId, to: p.id, status: "ringing", ts: srvNow() });
-    document.getElementById("phoneLeftStatus").textContent = `RINGING ${getDisplayName(p)}...`;
-    dialing = p.id; closePhone(); SFX.ring();
+    cancelDial(); dialPending = true;
+    ref(`calls/${p.id}`).transaction(cur => cur && cur.status === "ringing" && cur.from !== myId ? undefined : { from: myId, to: p.id, status: "ringing", ts: srvNow() })
+      .then(res => {
+        dialPending = false;
+        if (!res.committed) return showBusy();
+        const seq = ++dialSeq;
+        dialing = p.id; closePhone(); SFX.ring();
+        setTimeout(() => { if (dialing === p.id && seq === dialSeq) { cancelDial(); toast("No answer", true); } }, 20000);
+      })
+      .catch(() => { dialPending = false; toast("Call failed", true); });
   }
 
   function isRoomCallChatAllowed() {
@@ -3549,18 +3768,20 @@
   }
 
   function startActiveCall(peerId) {
+    if (activeCallPeer !== peerId) SFX.pickup();
     dialing = null;
     if (activeCallId) ref(`callMessages/${activeCallId}`).off();
     activeCallPeer = peerId;
     activeCallId = `${getPairKey(myId, peerId)}_${gameState.roundTs || "lobby"}`;
     const peer = playersMap[peerId];
-    document.getElementById("pbStatus").textContent = voiceJoined ? "CONNECTED • PRIVATE VOICE" : "CONNECTED";
+    document.getElementById("pbStatus").textContent = voiceJoined ? (isRoomCallChatAllowed() ? "CONNECTED • DISGUISED VOICE" : "CONNECTED • PRIVATE VOICE") : "CONNECTED";
     document.getElementById("pbName").textContent = peer ? getDisplayName(peer) : "CALLER";
     activeCallHud.style.display = "flex";
     document.getElementById("subLines").innerHTML = "";
     document.getElementById("inpCallChat").value = "";
     subtitleChat.style.display = isRoomCallChatAllowed() ? "flex" : "none";
     closePhone();
+    if (isRoomCallChatAllowed()) setTimeout(focusChat, 60);
     ref(`players/${myId}/inCallWith`).set(peerId);
     ref(`callMessages/${activeCallId}`).on("child_added", snap => {
       const m = snap.val();
@@ -3591,6 +3812,7 @@
   }
 
   const esc = t => String(t).replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+  function focusChat() { document.exitPointerLock?.(); document.getElementById("inpCallChat").focus(); }
   function appendSubtitle(sender, text) {
     const box = document.getElementById("subLines");
     const line = document.createElement("div"); line.className = "sub-line";
@@ -3666,7 +3888,7 @@
         localPlayer.grounded = false;
       }
     }
-    if (k === "e" && !e.repeat && useAction) { useAction(); return; }
+    if (k === "e" && !e.repeat && useAction) { e.preventDefault(); useAction(); return; }
     if (k === "e" && !e.repeat && gameState.phase === "playing" && currentRoundDef()?.id === "odd_even") {
       if (!oddEvenOpened) {
         oddEvenOpened = true;
@@ -3679,6 +3901,7 @@
         renderRoundPanel(true);
       }
     }
+    if ((k === "enter" || k === "t") && activeCallPeer && isRoomCallChatAllowed()) { e.preventDefault(); focusChat(); return; }
     if (k === "m") document.body.classList.toggle("menu");
     if ((k === "e" || k === "escape") && document.body.classList.contains("drawing")) { document.body.classList.remove("drawing"); return; }
     if (k === "f" && !e.repeat && gun.visible) { panelBtn("PULL TRIGGER")?.click(); return; }
@@ -3697,6 +3920,7 @@
       return;
     }
     if (useAction) { useAction(); return; }
+    if (gun.visible && gameState.assignments.mustClick !== false) { panelBtn("PULL TRIGGER")?.click(); return; }
     // When locked in FPV, clicking can pass the revolver to whoever is under the crosshair
     const def = currentRoundDef();
     if (def && def.id === "russian_roulette" && gameState.assignments.holderId === myId && !gameState.assignments.mustClick) {
@@ -3904,23 +4128,36 @@
         }
         av.group.visible = true;
         const tx3 = to3DX(p.x), tz3 = to3DZ(p.y);
-        const moving = Math.hypot(tx3 - av.group.position.x, tz3 - av.group.position.z) > 0.08;
-        av.group.position.x += (tx3 - av.group.position.x) * 0.25;
-        av.group.position.z += (tz3 - av.group.position.z) * 0.25;
-        av.group.rotation.y = Math.atan2(camera.position.x - av.group.position.x, camera.position.z - av.group.position.z);
-        const swing = moving ? Math.sin(now * 0.012) * 0.5 : 0;
-        av.legs[0].rotation.x = swing; av.legs[1].rotation.x = -swing;
-        av.arms[0].rotation.x = -swing; av.arms[1].rotation.x = swing;
-
+        const mx = tx3 - av.group.position.x, mz = tz3 - av.group.position.z;
+        av.group.position.x += mx * 0.25;
+        av.group.position.z += mz * 0.25;
         const dead = Boolean(p.dead || (gameState.deadRooms && gameState.deadRooms[p.room]));
         const holdsGun = def && def.id === "russian_roulette" && gameState.assignments && gameState.assignments.holderId === p.id;
+        const moving = !dead && Math.hypot(mx, mz) > 0.06;
+        // turn the way they walk, and keep that heading when they stop
+        if (av.yaw === null) av.yaw = Math.atan2(camera.position.x - tx3, camera.position.z - tz3);
+        if (moving) av.yaw = Math.atan2(mx, mz);
+        av.group.rotation.y += Math.atan2(Math.sin(av.yaw - av.group.rotation.y), Math.cos(av.yaw - av.group.rotation.y)) * 0.18;
+        av.step = moving ? av.step + dt * 8.5 : 0;
+        const sw = Math.sin(av.step) * 0.55, idle = Math.sin(now * 0.0018 + av.seed);
+        [1, -1].forEach((side, n) => {
+          av.legs[n].rotation.x = -sw * side;
+          av.knees[n].rotation.x = moving ? Math.max(0, Math.cos(av.step) * side) * 0.9 : 0;
+          av.arms[n].rotation.x = sw * side * 0.8 + (moving ? 0 : idle * 0.03);
+          av.arms[n].rotation.z = -side * 0.1;
+          av.elbows[n].rotation.x = moving ? -0.45 : -0.15;
+        });
+        if (holdsGun && !dead) { av.arms[1].rotation.x = -1.45; av.elbows[1].rotation.x = 0; }
+        av.fall += ((dead ? 1 : 0) - av.fall) * 0.12;
+        av.body.rotation.x = -av.fall * Math.PI / 2;
+        av.body.position.y = av.fall * 0.22 + (moving ? Math.abs(Math.cos(av.step)) * 0.045 : idle * 0.006);
+        av.gunGroup.visible = Boolean(holdsGun) && !dead;
         const talk = Boolean(p.talking) && Math.floor(now / 140) % 2 === 0;
         if (av.face !== talk) { av.face = talk; paintFace(av, av.seed, talk); }
         const showScore = !gameState.anonymousMode && !(def && def.masked);
         const score = showScore ? String(p.score || 0) : "";
         if (av.chest !== score) { av.chest = score; paintChest(av, score); }
-        av.mats.forEach(m => { m.opacity = dead ? 0.35 : 1; });
-        av.gunGroup.visible = Boolean(holdsGun);
+        
 
         if (!labelEls[p.id]) {
           const el = document.createElement("div");
@@ -4186,12 +4423,13 @@
     const from = incomingCall.from; incomingCall = null;
     if (activeCallPeer && activeCallPeer !== from) endActiveCall(true);
     cancelDial(); startActiveCall(from);
+    ref(`calls/${myId}`).remove();
   };
   document.getElementById("btnDeclineCall").onclick = () => {
     if (!incomingCall) return;
     SFX.hangup(); incomingCallBanner.style.display = "none";
     ref(`calls/${incomingCall.from}`).set({ from: incomingCall.from, to: myId, status: "declined" });
-    incomingCall = null;
+    incomingCall = null; ref(`calls/${myId}`).remove();
   };
 
   document.getElementById("btnRecapAuto").onclick = e => {
